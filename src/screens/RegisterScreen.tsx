@@ -1,4 +1,6 @@
 import {
+  ActivityIndicator,
+  Alert,
   Image,
   ImageBackground,
   KeyboardAvoidingView,
@@ -7,19 +9,33 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { RootStackParamList } from '../types/RootStackProps';
+import Input from '../components/Input';
 
 const RegisterScreen = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const nameRef = useRef('');
+  const emailRef = useRef('');
+  const passwordRef = useRef('');
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubmit = () => {
+    setIsLoading(true);
+    if (!nameRef?.current || !emailRef?.current || !passwordRef?.current) {
+      Alert.alert('Signup', 'Please fill all the fields');
+      setIsLoading(false);
+      return;
+    }
+  };
   return (
     <ImageBackground
       source={require('../assets/images/chatBg.jpg')}
       style={styles.background}
     >
       <View style={styles.headerStyle}>
-        <TouchableOpacity onPress={() => navigation.goBack()} >
+        <TouchableOpacity onPress={() => navigation.goBack()}>
           <Image
             source={require('../assets/icons/back_icon.png')}
             style={styles.backIcon}
@@ -30,6 +46,62 @@ const RegisterScreen = () => {
       </View>
       <KeyboardAvoidingView style={styles.keyboardAvoidingView}>
         <Text style={styles.welcomeText}>Getting started with our app!</Text>
+        <Text style={styles.continueText}>Create an account to continue</Text>
+        <Input
+          placeholder="Enter your name"
+          onChangeText={(text: string) => (nameRef.current = text)}
+          containerStyle={styles.inputContainer}
+          icon={
+            <Image
+              source={require('../assets/icons/userIcon.png')}
+              style={styles.inputIcon}
+              resizeMode="cover"
+            />
+          }
+        />
+        <Input
+          placeholder="Enter your email"
+          onChangeText={(text: string) => (emailRef.current = text)}
+          icon={
+            <Image
+              source={require('../assets/icons/emailIcon.png')}
+              style={styles.inputIcon}
+              resizeMode="cover"
+            />
+          }
+        />
+        <Input
+          placeholder="Enter your password"
+          onChangeText={(text: string) => (passwordRef.current = text)}
+          secureTextEntry
+          icon={
+            <Image
+              source={require('../assets/icons/passwordIcon.png')}
+              style={styles.inputIcon}
+              resizeMode="cover"
+            />
+          }
+        />
+        <TouchableOpacity
+          style={styles.signUpButton}
+          onPress={handleSubmit}
+          disabled={isLoading}
+        >
+          {isLoading ? (
+            <ActivityIndicator color="#FFDA62" />
+          ) : (
+            <Text style={styles.signUpButtonText}>Sign Up</Text>
+          )}
+        </TouchableOpacity>
+        <Text style={[styles.continueText, { textAlign: 'center' }]}>
+          Already have an account?{' '}
+          <Text
+            style={styles.loginText}
+            onPress={() => navigation.navigate('LoginScreen')}
+          >
+            Login
+          </Text>
+        </Text>
       </KeyboardAvoidingView>
     </ImageBackground>
   );
@@ -68,5 +140,35 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 40,
     borderTopRightRadius: 40,
     marginTop: 20,
+  },
+  continueText: {
+    fontSize: 16,
+    color: '#666',
+  },
+  inputIcon: {
+    height: 20,
+    width: 20,
+    tintColor: '#666',
+  },
+  signUpButton: {
+    marginTop: 30,
+    width: '100%',
+    backgroundColor: '#FFB399',
+    padding: 12,
+    borderRadius: 30,
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  signUpButtonText: {
+    color: 'black',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  loginText: {
+    color: '#FFB399',
+    fontWeight: 'bold',
+  },
+  inputContainer: {
+    marginTop: 30,
   },
 });

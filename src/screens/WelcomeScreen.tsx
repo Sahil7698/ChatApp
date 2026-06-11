@@ -16,7 +16,7 @@ const WelcomeScreen = () => {
       source={require('../assets/images/chatBg.jpg')}
       style={styles.background}
     >
-      <Text style={styles.welcomeTextStyle}>WelcomeScreen</Text>
+      <Text style={styles.welcomeTextStyle}>Bubbly</Text>
       <Image
         source={require('../assets/images/welcomeScreenChat.png')}
         style={styles.chatImageStyle}
