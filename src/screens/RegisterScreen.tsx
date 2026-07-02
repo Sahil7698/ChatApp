@@ -16,17 +16,41 @@ import Input from '../components/Input';
 
 const RegisterScreen = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-  const nameRef = useRef('');
+  const userNameRef = useRef('');
   const emailRef = useRef('');
   const passwordRef = useRef('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = () => {
-    setIsLoading(true);
-    if (!nameRef?.current || !emailRef?.current || !passwordRef?.current) {
+  const handleSubmit = async () => {
+    if (!userNameRef?.current || !emailRef?.current || !passwordRef?.current) {
       Alert.alert('Signup', 'Please fill all the fields');
-      setIsLoading(false);
       return;
+    }
+
+    try {
+      setIsLoading(true);
+      const response = await fetch('https://fakestoreapi.com/users', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          username: userNameRef.current,
+          email: emailRef.current,
+          password: passwordRef.current,
+        }),
+      });
+      const data = await response.json();
+      console.log(data, 'Registration Data');
+      if (response.ok) {
+        Alert.alert('Success', 'Registration successful!');
+        navigation.navigate('HomeScreen');
+      }
+    } catch (error) {
+      console.error('Registration error:', error);
+      Alert.alert('Error', 'Something went wrong during registration.');
+    } finally {
+      setIsLoading(false);
     }
   };
   return (
@@ -48,8 +72,8 @@ const RegisterScreen = () => {
         <Text style={styles.welcomeText}>Getting started with our app!</Text>
         <Text style={styles.continueText}>Create an account to continue</Text>
         <Input
-          placeholder="Enter your name"
-          onChangeText={(text: string) => (nameRef.current = text)}
+          placeholder="Enter your username"
+          onChangeText={(text: string) => (userNameRef.current = text)}
           containerStyle={styles.inputContainer}
           icon={
             <Image
@@ -112,7 +136,7 @@ export default RegisterScreen;
 const styles = StyleSheet.create({
   background: {
     flex: 1,
-    paddingVertical: 30,
+    paddingTop: 30,
   },
   headerStyle: {
     padding: 16,

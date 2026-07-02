@@ -20,12 +20,35 @@ const LoginScreen = () => {
   const passwordRef = useRef('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     setIsLoading(true);
     if (!emailRef?.current || !passwordRef?.current) {
       Alert.alert('Login', 'Please fill all the fields');
       setIsLoading(false);
       return;
+    } else {
+      const credentials = { username: 'john_doe', password: 'pass123' };
+      await fetch('https://fakestoreapi.com/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(credentials),
+      })
+        .then(response => response.json())
+        .then(data => {
+          console.log(data, 'Login Data');
+          // if (data.token) {
+          //   navigation.navigate('ProductListScreen');
+          // }
+        })
+        .catch(error => {
+          console.error('Login error:', error);
+          Alert.alert('Error', 'Something went wrong during login.');
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
     }
   };
   return (
@@ -41,7 +64,9 @@ const LoginScreen = () => {
             resizeMode="contain"
           />
         </TouchableOpacity>
-        <Text style={styles.helpText} onPress={()=>{}}>Forget Password?</Text>
+        <Text style={styles.helpText} onPress={() => {}}>
+          Forget Password?
+        </Text>
       </View>
       <KeyboardAvoidingView style={styles.keyboardAvoidingView}>
         <Text style={styles.welcomeText}>Welcome back!</Text>
@@ -100,7 +125,7 @@ export default LoginScreen;
 const styles = StyleSheet.create({
   background: {
     flex: 1,
-    paddingVertical: 30,
+    paddingTop: 30,
   },
   headerStyle: {
     padding: 16,
