@@ -11,7 +11,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { RootStackParamList } from '../types/RootStackProps';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState, AppDispatch } from '../redux/store/store';
+import { fetchProducts } from '../redux/slice/productSlice';
 interface productProps {
   id: number;
   title: string;
@@ -26,37 +28,43 @@ interface productProps {
 }
 
 const ProductListScreen = () => {
-  const [isLoading, setIsLoading] = useState(false);
-  const [productData, setProductData] = useState<productProps[]>([]);
+  const dispatch = useDispatch<AppDispatch>();
+  const { productData, isLoading } = useSelector(
+    (state: RootState) => state.products,
+  );
+  // const [isLoading, setIsLoading] = useState(false);
+  // const [productData, setProductData] = useState<productProps[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const getProductListApi = async () => {
-    setIsLoading(true);
-    try {
-      const response = await fetch('https://fakestoreapi.com/products', {
-        method: 'get',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-      const data = (await response.json()) as productProps[];
-      setProductData(data);
-      setIsLoading(false);
-      const uniqueCategory = Array.from(
-        new Set(data.map(item => item.category)),
-      );
-      console.log(uniqueCategory);
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  // const getProductListApi = async () => {
+  //   setIsLoading(true);
+  //   try {
+  //     const response = await fetch('https://fakestoreapi.com/products', {
+  //       method: 'get',
+  //       headers: {
+  //         'Content-Type': 'application/json',
+  //       },
+  //     });
+  //     const data = (await response.json()) as productProps[];
+  //     setProductData(data);
+  //     setIsLoading(false);
+  //     const uniqueCategory = Array.from(
+  //       new Set(data.map(item => item.category)),
+  //     );
+  //     console.log(uniqueCategory);
+  //   } catch (error) {
+  //     console.log(error);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
 
   useEffect(() => {
-    getProductListApi();
-  }, []);
+    // getProductListApi();
+    dispatch(fetchProducts() as any);
+  }, [dispatch]);
 
   const categories = useMemo(() => {
     // 'All' allows the user to reset the filter and see everything
@@ -106,32 +114,37 @@ const ProductListScreen = () => {
         </View>
       ) : (
         <>
-          <View style={styles.tabBarContainer}>
-            <FlatList
-              data={categories}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              keyExtractor={item => item}
-              renderItem={({ item }) => {
-                const isActive = selectedCategory === item;
-                return (
-                  <TouchableOpacity
-                    style={[
-                      styles.tabButton,
-                      isActive && styles.activeTabButton,
-                    ]}
-                    onPress={() => setSelectedCategory(item)}
-                  >
-                    <Text
-                      style={[styles.tabText, isActive && styles.activeTabText]}
+          {productData.length > 0 && (
+            <View style={styles.tabBarContainer}>
+              <FlatList
+                data={categories}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyExtractor={item => item}
+                renderItem={({ item }) => {
+                  const isActive = selectedCategory === item;
+                  return (
+                    <TouchableOpacity
+                      style={[
+                        styles.tabButton,
+                        isActive && styles.activeTabButton,
+                      ]}
+                      onPress={() => setSelectedCategory(item)}
                     >
-                      {item.charAt(0).toUpperCase() + item.slice(1)}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              }}
-            />
-          </View>
+                      <Text
+                        style={[
+                          styles.tabText,
+                          isActive && styles.activeTabText,
+                        ]}
+                      >
+                        {item.charAt(0).toUpperCase() + item.slice(1)}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                }}
+              />
+            </View>
+          )}
           <FlatList
             data={filteredData}
             renderItem={renderData}
